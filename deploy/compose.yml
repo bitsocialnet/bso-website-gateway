@@ -53,8 +53,10 @@ services:
     restart: unless-stopped
     # Started only with COMPOSE_PROFILES=tunnel in .env, once TUNNEL_TOKEN is set.
     profiles: [tunnel]
-    command: ["tunnel", "--no-autoupdate", "run"]
+    command: ["tunnel", "--no-autoupdate", "--config", "/etc/cloudflared/config.yml", "run"]
     env_file: tunnel.env
+    volumes:
+      - ./src/deploy/cloudflared.yml:/etc/cloudflared/config.yml:ro
     depends_on:
       - gateway
 

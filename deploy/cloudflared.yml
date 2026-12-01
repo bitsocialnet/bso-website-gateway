@@ -1,0 +1,10 @@
+# Ingress for the bso-website-gateway tunnel. The tunnel keeps the visitor's Host header, which is
+# all the gateway routes on. DNS: proxied CNAMEs for bso.limo and *.bso.limo to
+# <tunnel id>.cfargotunnel.com (docs/DEPLOY.md). Public hostnames added in the Cloudflare dashboard
+# would replace these rules.
+ingress:
+  - hostname: bso.limo
+    service: http://gateway:8787
+  - hostname: "*.bso.limo"
+    service: http://gateway:8787
+  - service: http_status:404
