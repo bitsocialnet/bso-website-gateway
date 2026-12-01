@@ -47,8 +47,13 @@ leaves the running containers alone. Roll back by deploying the previous commit.
 
 - Zone `bso.limo` (Free plan). Universal SSL covers `bso.limo` and `*.bso.limo` only, so subnames
   such as `docs.5chan.bso.limo` fail TLS at the edge until deeper certificates are added.
-- Tunnel public hostnames `bso.limo` and `*.bso.limo` to `http://gateway:8787`, with proxied DNS
-  records for both. The tunnel keeps the visitor's Host header, which is all the gateway routes on.
+- Tunnel `bso-website-gateway` (ID `648aa839-9468-46e9-a9b4-531270fecb19`), created in the
+  dashboard. Its ingress is local, in `deploy/cloudflared.yml` (`bso.limo` and `*.bso.limo` to
+  `http://gateway:8787`); the tunnel has no public hostnames in the dashboard, and adding any there
+  would replace the local rules. The tunnel keeps the visitor's Host header, which is all the
+  gateway routes on.
+- DNS: proxied CNAMEs `bso.limo` and `*.bso.limo` to `648aa839-9468-46e9-a9b4-531270fecb19.cfargotunnel.com`.
+- Redirect rule "bso.limo: HTTP to HTTPS": `(not ssl)` → 301 to `https://` + host + path, query kept.
 - Browser Cache TTL must stay "Respect existing headers": the gateway's `max-age` is the name's
   remaining cache time (at most 300 s, BSIP-21).
 
