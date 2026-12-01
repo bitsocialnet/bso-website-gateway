@@ -1,0 +1,33 @@
+{
+  "name": "bso-website-gateway",
+  "version": "0.0.1",
+  "description": "HTTPS gateway for .bso websites (BSIP-21), e.g. https://5chan.bso.limo/",
+  "type": "module",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "engines": {
+    "node": ">=22.9"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bitsocialnet/bso-website-gateway.git"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "prestart": "npm run build",
+    "start": "node --env-file-if-exists=.env ./dist/src/main.js",
+    "contenthash": "npm run build && node ./dist/src/cli/contenthash.js",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "multiformats": "13.2.2",
+    "viem": "2.55.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}
