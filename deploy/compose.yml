@@ -1,0 +1,62 @@
+# Production stack for bso.limo: the gateway, its own Kubo, and a Cloudflare Tunnel.
+# Lives in /opt/bso-website-gateway on the host, next to .env and blocklist.txt (docs/DEPLOY.md).
+name: bso-website-gateway
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 20m
+    max-file: "5"
+
+services:
+  gateway:
+    logging: *logging
+    build: ./src
+    image: bso-website-gateway:local
+    restart: unless-stopped
+    init: true
+    env_file: .env
+    environment:
+      HOST: 0.0.0.0
+      PORT: "8787"
+      KUBO_GATEWAY_URL: http://kubo:8080
+      BLOCKLIST_FILE: /config/blocklist.txt
+    volumes:
+      - ./blocklist.txt:/config/blocklist.txt:ro
+    ports:
+      # Local checks only; public traffic arrives through the tunnel.
+      - "127.0.0.1:8787:8787"
+    mem_limit: 256m
+    depends_on:
+      - kubo
+
+  kubo:
+    logging: *logging
+    image: ipfs/kubo:v0.43.1
+    restart: unless-stopped
+    environment:
+      # Used at first init only: no LAN discovery and no dials to private addresses.
+      IPFS_PROFILE: server
+      GOMEMLIMIT: 1200MiB
+    command: ["daemon", "--migrate=true", "--agent-version-suffix=bso-website-gateway"]
+    volumes:
+      - kubo-data:/data/ipfs
+      - ./src/deploy/kubo-init.sh:/container-init.d/010-bso-website-gateway.sh:ro
+    ports:
+      - "4501:4501/tcp"
+      - "4501:4501/udp"
+    mem_limit: 1536m
+
+  cloudflared:
+    logging: *logging
+    image: cloudflare/cloudflared:2026.10.4
+    restart: unless-stopped
+    # Started only with COMPOSE_PROFILES=tunnel in .env, once TUNNEL_TOKEN is set.
+    profiles: [tunnel]
+    command: ["tunnel", "--no-autoupdate", "run"]
+    env_file: tunnel.env
+    depends_on:
+      - gateway
+
+volumes:
+  kubo-data:
