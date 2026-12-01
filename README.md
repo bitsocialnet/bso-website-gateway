@@ -8,8 +8,8 @@ registry on Ethereum mainnet.
 The gateway reads the record; it has no say over names or content. Anyone can run another one, and a
 browser with native `.bso` support loads the same site without any gateway.
 
-**Status:** works locally against mainnet and a mainnet fork. Not deployed; `bso.limo` does not
-point at it yet.
+**Status:** running on the Forge RPC host since 2026-12-01 ([docs/DEPLOY.md](docs/DEPLOY.md)); the
+Cloudflare Tunnel and DNS for `bso.limo` are not set up yet, so it is not reachable publicly.
 
 ## How a request is served
 
