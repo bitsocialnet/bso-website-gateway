@@ -19,9 +19,7 @@ ipfs config Routing.Type auto
 ipfs config --json Routing.DelegatedRouters '[
   "auto",
   "https://bsotracker.online",
-  "https://peers.forumindex.com",
   "https://peers.pleb.bot",
-  "https://peers.plebpubsub.xyz",
   "https://routerofbitsocial.xyz",
   "https://routing.lol"
 ]'
